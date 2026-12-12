@@ -1,6 +1,6 @@
 import {safeText as esc} from './domain.mjs';
 import {searchOffers,sizeStatus} from './shopping-core.mjs?v=7';
-import {shopSearchURL,storesForMarket} from './shopping-stores.mjs?v=7';
+import {shopSearchURL,storesForMarket} from './shopping-stores.mjs?v=9';
 
 const denim=['Granatowe jeansy','indigo jeans','bottom','navy',/jean|denim|dżins/i];
 const boots=['Brązowe sztyblety','brown chelsea boots','shoes','brown',/sztyblet|botki|chelsea|boots/i];
@@ -54,7 +54,7 @@ export function board(index,selected,person,market,size){
  return `<div class="lb-stage" style="background-position:${index%2*100}% ${index>1?100:0}%" role="group" aria-label="Stylizacja męska · ${looks[index][0]}">
  ${items.map(([title],i)=>`<button type="button" class="lb-pin" style="left:${positions[i][0]}%;top:${positions[i][1]}%" data-piece="${i}" aria-label="${title}" title="${title}" aria-pressed="${i===selected}"></button>`).join('')}
  </div><div class="lb-menu"><div class="lb-nav"><button data-slide="-1" aria-label="Poprzednia stylizacja">←</button><span>0${index+1} / 04</span><button data-slide="1" aria-label="Następna stylizacja">→</button></div>
- <h3>${looks[index][0]}</h3><small>Inspiracja męska · oferty dla ${esc(person.name)}</small>
+ <h3>${looks[index][0]}</h3><small>Wizualizacja AI · oferty dla ${esc(person.name)}</small>
  <div class="lb-list">${items.map(([title],i)=>`<button data-piece="${i}" aria-pressed="${i===selected}">${title}</button>`).join('')}</div>
  <details><summary>Szukaj w sklepach ↗</summary>${links.join('')}</details></div>`;
 }

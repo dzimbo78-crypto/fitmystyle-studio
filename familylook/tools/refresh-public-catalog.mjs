@@ -12,6 +12,14 @@ const checkedAt = new Date().toISOString();
 
 // Only reviewed public storefront paths. Products entered by visitors never reach this job.
 const paths = {
+  bytom:/^\/[\w%-]+-\d{4,}-\d+$/,
+  vistula:/^\/[\w%-]+-\d{4,}-\d+$/,
+  modivo:/^\/p\/[\w%-]+-\d{10,}$/,
+  selected:/^\/da-dk\/p\/[\w%-]+\/[\w%-]+$/,
+  vila:/^\/da-dk\/[\w%-]+\.html$/,
+  yas:/^\/da-dk\/[\w%-]+\.html$/,
+  pieces:/^\/da-dk\/[\w%-]+\.html$/,
+  only:/^\/da-dk\/product\/\d+_\d+\/[\w%-]+$/,
   hm:/^\/[a-z]{2}_[a-z]{2}\/productpage\.\d+\.html$/,
   ca:/^\/[a-z]{2}\/[a-z]{2}\/shop\/[\w%-]+-\d+\/\d+\/?$/,
   decathlon:/^\/p\/[^/]+\/\d+\/[\w-]+\/?$/,
@@ -37,6 +45,33 @@ const paths = {
 };
 
 const collections = [
+  ["PL", "bytom", "man", "https://bytom.com.pl/c-plaszcze"],
+  ["PL", "modivo", "man", "https://modivo.pl/c/sztyblety-meskie-skorzane"],
+  ["DK", "selected", "man", "https://www.selected.com/da-dk/catalogue/herrer/skjorter"],
+  ["DK", "vila", "woman", "https://www.vila.com/da-dk/kategorier/jeans/"],
+  ["NL", "ca", "man", "https://www.c-and-a.com/nl/nl/shop/heren-kleding-sweatshirts-sweatvesten"],
+  ["AT", "ca", "man", "https://www.c-and-a.com/at/de/shop/herren-bekleidung-sweatshirts-sweatjacken-sweatshirts"],
+  ["BE", "ca", "man", "https://www.c-and-a.com/be/nl/shop/heren-kleding-sweatshirts-sweatvesten-sweatshirts"],
+  ["FR", "ca", "man", "https://www.c-and-a.com/fr/fr/shop/homme-vetements-sweats-vestes-sweat-sweats"],
+  ["ES", "ca", "man", "https://www.c-and-a.com/es/es/shop/hombre-categorias-sudaderas"],
+  ["CH", "ca", "man", "https://www.c-and-a.com/ch/de/shop/herren-bekleidung-sweatshirts-sweatjacken-sweatshirts"],
+  ["DE", "ca", "woman", "https://www.c-and-a.com/de/de/shop/damen-bekleidung-pullover-strickjacken-sweatshirts"],
+  ["AT", "ca", "woman", "https://www.c-and-a.com/at/de/shop/damen-bekleidung-pullover-strickjacken-sweatshirts"],
+  ["NL", "ca", "woman", "https://www.c-and-a.com/nl/nl/shop/dames-kleding-truien-vesten"],
+  ["DK", "yas", "woman", "https://www.y-a-s.com/da-dk/shop-per-kategori/kjoler/"],
+  ["DK", "pieces", "woman", "https://www.pieces.com/da-dk/toej/bukser/"],
+  ["DK", "jackjones", "man", "https://www.jackjones.com/da-dk/jeans"],
+  ["DK", "jackjones", "man", "https://www.jackjones.com/da-dk/skjorter"],
+  ["DK", "jackjones", "man", "https://www.jackjones.com/da-dk/jakker/frakker"],
+  ["DK", "veromoda", "woman", "https://www.veromoda.com/da-dk/denim"],
+  ["PL", "bytom", "man", "https://bytom.com.pl/koszule-meskie-bawelniane"],
+  ["PL", "vistula", "man", "https://vistula.pl/koszule"],
+  ["DK", "selected", "man", "https://www.selected.com/da-dk/catalogue/herrer/bukser/chinos"],
+  ["DK", "selected", "man", "https://www.selected.com/da-dk/catalogue/herrer/sko/chelsea-boots"],
+  ["DK", "selected", "man", "https://www.selected.com/da-dk/catalogue/herrer/overtoej/frakker"],
+  ["DK", "selected", "man", "https://www.selected.com/da-dk/catalogue/herrer/strik"],
+  ["DK", "only", "woman", "https://www.only.com/da-dk/dametoej/jeans"],
+
   ['DK','lindex','infant','https://www.lindex.com/dk/baby/nyfodt?hl=en'],
   ['DK','lindex','child','https://www.lindex.com/dk/barn'],
   ['DK','nameit','infant','https://www.nameit.com/da-dk/ni-baby-bottoms/ni-baby-bottoms-sweatpants/sweatpants/'],
@@ -130,27 +165,35 @@ async function readSource({host,offers,collections}) {
     if (!perSegment.has(key)) perSegment.set(key,[]);
     perSegment.get(key).push(o);
   }
-  const day = Math.floor(Date.parse(checkedAt)/86400000);
+  const cycle = Math.floor(Date.parse(checkedAt)/43200000);
+  const rotate=(a,offset)=>a.slice(offset).concat(a.slice(0,offset));
+  const sources=rotate(collections,(cycle*3)%Math.max(1,collections.length)).slice(0,3);
   const targets = [];
   for (const rows of perSegment.values()) {
-    const row=rows[day%Math.min(rows.length,7)];
+    const row=rows[cycle%rows.length];
     targets.push({url:row.url,source:{...row,id:row.storeId},previous:row});
   }
-  const limit = collections.length ? 12 : 10;
-  const start = day % Math.max(1, targets.length);
-  const candidates = [...targets.slice(start),...targets.slice(0,start)].slice(0,limit-collections.length*2);
-  for (const source of collections) {
+  const limit = 18;
+  const start = cycle % Math.max(1, targets.length);
+  const candidates = rotate(targets,start).slice(0,limit-sources.length*2);
+  for (const source of sources) {
     try {
       const page = await fetchText(source.url,value=>hostAllows(value)&&new URL(value).pathname===new URL(source.url).pathname,policy);
       if ([401,403,429].includes(page.status)) return [...fresh.values()];
-      const links = productLinks(page.text,source.url,value=>hostAllows(value)&&paths[source.id]?.test(new URL(value).pathname));
+      const links = productLinks(page.text,source.url,value=>hostAllows(value)&&paths[source.id]?.test(new URL(value).pathname)&&
+        (source.id!=='ca'||new URL(value).pathname.startsWith(new URL(source.url).pathname.split('/shop/')[0]+'/shop/')));
       if (!links.length) continue;
       const candidatesHere = links.filter(url=>policy.allows(url)&&!candidates.some(c=>c.url===url));
-      const offset = day % Math.max(1,candidatesHere.length);
+      const offset = cycle % Math.max(1,candidatesHere.length);
       for (const url of [...candidatesHere.slice(offset),...candidatesHere.slice(0,offset)].slice(0,2)) {
         candidates.push({url,source,previous:baseByURL.get(url)});
       }
     } catch { /* One collection can fail while its other sources remain usable. */ }
+  }
+  // Fill unused slots with rotating existing listings, including single-category shops.
+  for(const row of rotate(old,(cycle*17)%Math.max(1,old.length))){
+    if(candidates.length>=limit)break;
+    if(!candidates.some(c=>c.url===row.url))candidates.push({url:row.url,source:{...row,id:row.storeId},previous:row});
   }
   let blocked=0, empty=0;
   for (const {url,source,previous} of candidates.slice(0,limit)) {

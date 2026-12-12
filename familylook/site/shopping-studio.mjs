@@ -1,11 +1,12 @@
-import {board,parts,similar} from './lookbook.mjs';
+import {generateEdits} from './elegance.mjs';
+import {board,parts,similar} from './lookbook.mjs?v=9';
 import {safeText as esc,chooseTemplate} from './domain.mjs';
 import {memberColor} from './photo-catalog.mjs';
-import {storesForMarket,storeName,merchantLabel,shopSearchURL} from './shopping-stores.mjs?v=7';
+import {storesForMarket,storeName,merchantLabel,shopSearchURL} from './shopping-stores.mjs?v=9';
 import {COLORS,SLOTS,CURRENCIES,moneyMinor,money,normalizeOffer,normalizeShopping,convertMinor,shoppingTotals,searchOffers,shoppingVariants,priceAge,sizeStatus,personShoppingSize,offerReasons,synchronizeShoppingOffers} from './shopping-core.mjs?v=7';
 import {MARKETS,marketName,marketCurrency,marketSearchTerms} from './shopping-markets.mjs?v=7';
-import {getRefresh,mergeCatalogs} from './shopping-refresh.mjs?v=7';
-import {shoppingCSV,shoppingReport} from './shopping-exports.mjs?v=7';
+import {getRefresh,mergeCatalogs} from './shopping-refresh.mjs?v=9';
+import {shoppingCSV,shoppingReport} from './shopping-exports.mjs?v=9';
 let counter=0;const uid=()=>globalThis.crypto?.randomUUID?.()||`shop-${Date.now().toString(36)}-${++counter}`;
 const colorNames={white:'Biały / ecru',beige:'Beżowy',brown:'Brązowy',green:'Zielony',navy:'Granatowy',black:'Czarny',grey:'Szary',blue:'Niebieski',pink:'Różowy',red:'Czerwony',yellow:'Żółty',orange:'Pomarańczowy',purple:'Fioletowy',multi:'Wielokolorowy'};
 const categories={all:'Wszystkie',top:'Góra',bottom:'Dół',onepiece:'Sukienki i komplety',shoes:'Buty',outer:'Okrycia',extra:'Dodatki'};
@@ -18,13 +19,13 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
  let project,selectedId,offers=[],base=[],lastRefresh=null,fx=null,loaded=false,loading=false,error='',message='',query='',category='all',kind='all',storeId='all',color='all',sort='match',maxPrice='',onlySize=false,page=1,replaceId=null,searchTimer,destroyed=false,tab='catalog',variants=[],compareIds=[],detailId=null;
  const marketOffers=()=>offers.filter(o=>o.market===plan().market);
  const perPage=24,$=s=>host.querySelector(s),all=s=>[...host.querySelectorAll(s)],person=()=>project?.members.find(m=>m.id===selectedId)||project?.members[0],plan=()=>project.shopping;
- host.innerHTML=`<div class="section-heading shop-heading"><div><span class="eyebrow dark">ZAKUPY</span><h2>Zestawy ze sklepów</h2><p data-catalog-summary>Ładowanie katalogu…</p></div><button class="shop-refresh" data-refresh>Pobierz aktualizacje ↻</button></div>
+ host.innerHTML=`<div class="section-heading shop-heading"><div><span class="eyebrow dark">ZAKUPY</span><h2>Zestawy ze sklepów</h2><p data-catalog-summary>Ładowanie katalogu…</p><small data-recent></small></div><button class="shop-refresh" data-refresh>Pobierz aktualizacje ↻</button></div>
  <div class="shop-market-bar"><label for="shop-market">Kraj zakupów</label><select id="shop-market" data-market></select><small data-market-status></small></div>
  <div class="shop-layout"><div class="shop-browser"><div class="shop-persons" aria-label="Osoba w wyszukiwarce sklepów"></div>
  <div class="shop-view-tabs" role="tablist" aria-label="Widok zakupów"><button data-view="catalog" role="tab" aria-selected="true">Katalog</button><button id="lookbook" data-view="book" role="tab" aria-selected="false">Stylizacje męskie</button><button data-view="family" role="tab" aria-selected="false">Zestaw rodziny</button><button data-view="favorites" role="tab" aria-selected="false">Ulubione <span data-favorite-count>0</span></button><button data-view="compare" role="tab" aria-selected="false">Porównaj <span data-compare-count>0</span></button></div>
- <div class="lb-board" hidden></div><div class="shop-search-tools"><div class="shop-search-bar"><label class="shop-query">Szukaj produktów<input type="search" data-query placeholder="np. beżowa bluza, lniana koszula, body" maxlength="100"></label><label>Sortowanie<select data-sort><option value="match">Do projektu</option><option value="price">Cena rosnąco</option><option value="price-desc">Cena malejąco</option><option value="fresh">Data sprawdzenia</option></select></label></div>
+ <section class="edition" hidden aria-label="Automatyczny dobór eleganckich ubrań"></section><div class="lb-board" hidden></div><div class="shop-search-tools"><div class="shop-search-bar"><label class="shop-query">Szukaj produktów<input type="search" data-query placeholder="np. beżowa bluza, lniana koszula, body" maxlength="100"></label><label>Sortowanie<select data-sort><option value="match">Do projektu</option><option value="price">Cena rosnąco</option><option value="price-desc">Cena malejąco</option><option value="fresh">Data sprawdzenia</option></select></label></div>
  <div class="shop-category-pills" aria-label="Element stroju">${Object.entries(categories).map(([id,name])=>`<button data-cat="${id}" aria-pressed="${id==='all'}">${name}</button>`).join('')}</div>
- <details class="shop-filter-panel"><summary>Filtry <span data-filter-count></span></summary><div class="shop-filters"><label>Sklep<select data-store><option value="all">Wszystkie sklepy</option></select></label><label>Kolor<select data-color><option value="all">Wszystkie kolory</option>${options(colorNames)}</select></label><label>Fason<select data-kind>${options(kinds)}</select></label><label>Cena maks.<input data-max inputmode="decimal" placeholder="Bez limitu" maxlength="12"></label></div><label class="shop-size-filter"><input type="checkbox" data-size-filter> Rozmiar podany w źródle</label><button class="shop-text-button" data-reset-filters>Wyczyść filtry</button></details>
+ <details class="shop-filter-panel"><summary>Filtry <span data-filter-count></span></summary><div class="shop-filters"><label>Sklep<select data-store><option value="all">Wszystkie sklepy</option></select></label><label>Kolor<select data-color><option value="all">Wszystkie kolory</option>${options(colorNames)}</select></label><label>Fason<select data-kind>${options(kinds)}</select></label><label>Cena maks.<input data-max inputmode="decimal" placeholder="Bez limitu" maxlength="12"></label></div><label class="shop-size-filter"><input type="checkbox" data-recent-only> Ceny do 14 dni</label><label class="shop-size-filter"><input type="checkbox" data-size-filter> Rozmiar podany w źródle</label><button class="shop-text-button" data-reset-filters>Wyczyść filtry</button></details>
  <div class="shop-person-preferences"><label>Rozmiar ubrania<input data-pref="clothingSize" maxlength="20" placeholder="np. M / 110"></label><label>Rozmiar butów<input data-pref="shoeSize" maxlength="20" placeholder="np. 39"></label><label>Limit produktów<input data-pref="cap" inputmode="decimal" maxlength="12" placeholder="Bez limitu"></label></div>
  <details class="shop-direct"><summary>Otwórz sklepy na tym rynku ↗</summary><div data-store-links></div></details></div>
  <div class="shop-result-meta"><span data-results-count></span><span data-catalog-date></span></div><p class="shop-message" role="status" aria-live="polite" data-message></p>
@@ -39,7 +40,7 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
  <div class="shop-auto"><button data-generate class="shop-primary">Porównaj 3 propozycje</button><button data-auto="balanced">Dobierz do projektu</button><button data-auto="cheap">Wariant budżetowy</button></div><div class="shop-coverage"></div>
  <details class="shop-items-panel" open><summary>Wybrane produkty</summary><div class="shop-cart"></div><div class="shop-owned"></div></details><details class="shop-delivery"><summary>Dostawa i rezerwa</summary><label>Rezerwa na jeden sklep<input data-reserve inputmode="decimal" maxlength="12" value="15"></label><p>Wpisz rzeczywisty koszt przy sklepie, jeśli go znasz. Wartość 0 zastępuje rezerwę.</p><div data-shipping></div></details><p class="shop-fx" data-fx></p><div class="shop-export"><button data-report>Lista zakupów / druk</button><button data-csv>Eksport CSV ↓</button><button data-clear>Wyczyść listę</button></div><p class="shop-warning" data-warning></p></div></details></aside></div>
  <dialog class="shop-detail" aria-label="Szczegóły produktu"><div data-detail-content></div></dialog>`;
- function emit(keepVariants=false){if(!keepVariants)variants=[];onChange(project);renderPlan();renderVariants();if(tab==='family')renderFamily();}
+ function emit(keepVariants=false){if(!keepVariants)variants=[];onChange(project);renderPlan();renderVariants();drawEdits();if(tab==='family')renderFamily();}
  function announce(text){message=text;$('[data-message]').textContent=text;}
  function currentColor(m=person()){return memberColor(m,project,project.members.indexOf(m));}
  function currentSize(o){return personShoppingSize(person(),plan(),o.category);}
@@ -48,6 +49,9 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
   offers=mergeCatalogs(base,refresh);
   const available=offers.filter(o=>o.availability!=='out'),stores=new Set(available.map(o=>o.storeId)),countries=new Set(available.map(o=>o.market));
   $('[data-catalog-summary]').textContent=products(available.length)+' · '+shops(stores.size)+' · '+count(countries.size,'kraj','kraje','krajów');
+  const current=available.filter(o=>priceAge(o)!==null&&priceAge(o)<=14);
+  const recent=offers.filter(o=>o.checkedAt===refresh?.checkedAt);
+  $('[data-recent]').textContent='Ceny do 14 dni · '+products(current.length)+' · '+shops(new Set(current.map(o=>o.storeId)).size)+(recent.length?' | Ostatni odczyt '+recent[0].checkedAt.slice(0,10)+' · '+products(recent.length)+' · '+shops(new Set(recent.map(o=>o.storeId)).size):'');
   host.dataset.catalogCount=String(available.length);
   if(project){
    const sync=synchronizeShoppingOffers(plan(),offers);
@@ -66,7 +70,7 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
   $('[data-market]').value=s.market;
   if(document.activeElement?.closest('[data-manual]')===null)$('[data-manual] [name="currency"]').value=marketCurrency(s.market);
   host.dataset.market=s.market;
-  $('[data-market-status]').textContent=rows.length?products(rows.length)+' · '+shops(counts.size)+' · '+marketCurrency(s.market):'Wyszukiwanie bezpośrednio w sklepach';
+  $('[data-market-status]').textContent=rows.length?products(rows.length)+' · '+shops(counts.size)+' · '+marketCurrency(s.market)+' · ceny do 14 dni — '+rows.filter(o=>priceAge(o)!==null&&priceAge(o)<=14).length:'Wyszukiwanie bezpośrednio w sklepach';
   const fresh=lastRefresh&&rows.some(o=>o.checkedAt===lastRefresh.checkedAt);
   $('[data-catalog-date]').textContent=fresh?'Odczyt sklepów · '+lastRefresh.checkedAt.slice(0,10):marketName(s.market);
   $('[data-store]').innerHTML='<option value="all">Wszystkie sklepy</option>'+[...counts].map(([id,n])=>'<option value="'+esc(id)+'">'+esc(storeName(id))+' ('+n+')</option>').join('');
@@ -75,7 +79,7 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
   $('[data-sources]').innerHTML=[...counts].map(([id,n])=>{
    const storeRows=rows.filter(o=>o.storeId===id),known=storeRows.filter(o=>o.sizes.length).length;
    const newest=storeRows.map(o=>o.checkedAt).sort().at(-1);
-   return '<div><strong>'+esc(storeName(id))+'</strong><span>'+products(n)+(known?' · rozmiary: '+known:'')+'</span><small>'+esc(newest?.slice(0,10)||'')+'</small></div>';
+   return '<div><strong>'+esc(storeName(id))+'</strong><span>'+products(n)+' · do 14 dni: '+storeRows.filter(o=>priceAge(o)!==null&&priceAge(o)<=14).length+(known?' · rozmiary: '+known:'')+'</span><small>'+esc(newest?.slice(0,10)||'')+'</small></div>';
   }).join('');
  }
  async function load(manual=false){
@@ -110,10 +114,38 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
   const role=m.group==='infant'?'niemowlęce':m.group==='child'?'dziecięce':m.shape==='male'?'męskie':m.shape==='female'?'damskie':'';return query||`${kinds[kind]||'ubrania'} ${role} ${personShoppingSize(m,plan())}`.trim();}
  function imageHTML(o,cls=''){return o.image?`<img class="${cls}" src="${esc(o.image)}" alt="${esc(o.name)}" loading="lazy" referrerpolicy="no-referrer">`:`<span class="shop-image-empty">${esc(storeName(o.storeId))}<small>Zdjęcie w sklepie ↗</small></span>`;}
  function bindImages(root=host){root.querySelectorAll('img').forEach(img=>{
-  const fallback=()=>{const span=document.createElement('span');span.className='shop-image-empty';span.textContent='Zdjęcie w sklepie ↗';img.replaceWith(span);};
+  const fallback=()=>{
+   const matched=img.closest('[data-detail]')?.dataset.detail;
+   const o=matched&&offers.find(o=>o.id===matched);
+   const index=Number(img.dataset.retry||0)+1;
+   if(o?.images[index]){img.dataset.retry=index;img.src=o.images[index];return;}
+   const span=document.createElement('span');span.className='shop-image-empty';span.textContent='Zdjęcie w sklepie ↗';img.replaceWith(span);};
   img.onerror=fallback;if(img.complete&&!img.naturalWidth)fallback();
  });}
  function card(o){const value=convertMinor(o.price,o.currency,plan().currency,fx),age=priceAge(o),size=sizeStatus(o,currentSize(o)),favorite=plan().favorites.includes(o.id),reasons=offerReasons(o,person(),plan(),currentColor());return `<article class="shop-offer" data-offer-id="${esc(o.id)}"><button class="shop-offer-image" data-detail="${esc(o.id)}" aria-label="Zobacz ${esc(o.name)}">${imageHTML(o)}<span class="shop-store-badge">${esc(merchantLabel(o))}</span>${age>14?'<span class="shop-old-badge">Starsza cena</span>':''}</button><button data-favorite="${esc(o.id)}" class="shop-heart" aria-label="${favorite?'Usuń z ulubionych':'Zapisz w ulubionych'}: ${esc(o.name)}" aria-pressed="${favorite}">${favorite?'♥':'♡'}</button><div class="shop-offer-body"><h4><button class="shop-name-button" data-detail="${esc(o.id)}">${esc(o.name)}</button></h4><p><span class="shop-color-dot" style="background:${COLORS[o.colorFamily]}"></span>${esc(o.color||colorNames[o.colorFamily])}</p><div class="shop-offer-price"><strong>${money(moneyMinor(o.price),o.currency)}</strong>${o.currency!==plan().currency&&value!==null?`<small>≈ ${money(value,plan().currency)}</small>`:''}</div><div class="shop-offer-meta"><span>${size==='listed'?'Rozmiar '+esc(currentSize(o))+' podany':size==='mismatch'?'Brak wskazanego rozmiaru w źródle':currentSize(o)?'Rozmiar '+esc(currentSize(o))+' do sprawdzenia':'Podaj rozmiar'}</span><span>${age===0?'Cena z dzisiaj':age===null?'Data ceny nieznana':'Cena: '+new Date(o.checkedAt).toLocaleDateString('pl-PL')}</span></div>${reasons.length?`<div class="shop-match-tags">${reasons.map(r=>`<span>${r}</span>`).join('')}</div>`:''}<div class="shop-card-actions"><button data-add-offer="${esc(o.id)}">${replaceId?'Wybierz zamiennik':'Dodaj do zestawu'} +</button><button data-compare="${esc(o.id)}" aria-pressed="${compareIds.includes(o.id)}" aria-label="Porównaj ${esc(o.name)}">⇄</button></div></div></article>`;}
+ let suggestions=[],activeEdit=0;
+ function drawEdits(){
+  const root=$('.edition');
+  root.hidden=tab!=='book';
+  if(root.hidden)return;
+  const m=person(),s=plan();
+  suggestions=generateEdits(project,m,offers,fx);
+  if(activeEdit>=suggestions.length)activeEdit=0;
+  const pick=suggestions[activeEdit];
+  const heading='<div class="ed-label">ELEGANCJA · JESIEŃ / ZIMA 2026</div>';
+  if(!pick){
+   root.innerHTML=heading+'<p>'+(!loaded?'Wczytywanie ofert…':m.group!=='adult'||m.shape==='female'?'Wybierz dorosłego mężczyznę, aby dobrać stylizację.':'Brak pasującej góry i spodni w ramach wybranego budżetu i filtrów. Sprawdź sklepy pod planszą.')+'</p>';
+   return;
+  }
+  const check=pick.rows.filter(r=>sizeStatus(r.offer,r.size)!=='listed').length;
+  root.innerHTML=heading+`<div class="ed-title"><h3>${esc(pick.name)}</h3><span>${esc(m.name)} · ${esc(marketName(s.market))}</span></div>
+   <div class="ed-products">${pick.rows.map(r=>`<button data-detail="${esc(r.offer.id)}">${imageHTML(r.offer)}<b>${esc(storeName(r.offer.storeId))}</b><span>${esc(r.offer.name)}</span><b>${money(moneyMinor(r.offer.price),r.offer.currency)}</b><small>${r.offer.checkedAt.slice(0,10)}</small></button>`).join('')}</div>
+   <div class="ed-summary"><strong>Razem z listą i dostawą · ${money(pick.totals.total,s.currency)}</strong><span>Pozostaje ${money(pick.totals.remaining,s.currency)}</span></div>
+   <small>${[pick.missing.length?'Poza zestawem — '+pick.missing.map(k=>categories[k].toLowerCase()).join(', '):'',check?'Rozmiary do sprawdzenia · '+check:'',pick.totals.groups.some(g=>g.shippingEstimated)?'Dostawa szacowana':'',pick.rows.some(r=>priceAge(r.offer)>14)?'Starsze ceny':''].filter(Boolean).join(' · ')}</small>
+   <div class="ed-actions"><button class="shop-primary" data-accept-edit="${esc(pick.key)}" ${pick.add.length?'':'disabled'}>${pick.add.length?'Dodaj do listy · +'+money(pick.delta,s.currency):'Na liście'}</button>
+   ${suggestions.length>1?`<button data-rotate-edit>Inny zestaw · ${activeEdit+1}/${suggestions.length} ↻</button>`:''}</div>`;
+  bindImages(root);
+ }
  let look=0,piece=0;
  function openBook(){
   tab='book';replaceId=null;page=1;
@@ -148,13 +180,14 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
  function renderOffers(){if(!project)return;const m=person();$('.shop-search-tools').hidden=!['catalog','favorites'].includes(tab);book.hidden=tab!=='book';$('.shop-offers').hidden=!['catalog','favorites','book'].includes(tab);$('.shop-pages').hidden=!['catalog','favorites'].includes(tab);$('.shop-family-board').hidden=tab!=='family';$('.shop-comparison').hidden=tab!=='compare';all('[data-view]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.view===tab));b.tabIndex=b.dataset.view===tab?0:-1;});$('[data-favorite-count]').textContent=plan().favorites.length;$('[data-compare-count]').textContent=compareIds.length;
   $('[data-store-links]').innerHTML=storesForMarket(plan().market).map(s=>`<a href="${esc(shopSearchURL(s.id,externalQuery(),plan().market))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}${s.search?'':' · otwórz sklep'} ↗</a>`).join('');
   let list=searchOffers(offers,{query,person:m,market:tab==='favorites'?undefined:plan().market,category,kind,storeId,color,maxPrice:moneyMinor(maxPrice),currency:plan().currency,fx,confirmedSize:onlySize,sizeFor:o=>personShoppingSize(m,plan(),o.category),favorites:tab==='favorites'?plan().favorites:null});
+  if($('[data-recent-only]').checked)list=list.filter(o=>priceAge(o)!==null&&priceAge(o)<=14);
   const chosen=chooseTemplate(m),price=o=>convertMinor(o.price,o.currency,plan().currency,fx)??Infinity;
   if(sort==='price'||sort==='price-desc')list.sort((a,b)=>(price(a)-price(b))*(sort==='price-desc'?-1:1));else if(sort==='fresh')list.sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt));else list.sort((a,b)=>offerReasons(b,m,plan(),currentColor()).length-offerReasons(a,m,plan(),currentColor()).length||(b.garmentKind===chosen.kind)-(a.garmentKind===chosen.kind)||price(a)-price(b));
   page=Math.min(page,Math.max(1,Math.ceil(list.length/perPage)));$('[data-results-count]').textContent=tab==='family'?'Zestaw · '+count(project.members.length,'osoba','osoby','osób'):tab==='compare'?'Porównanie produktów':`${count(list.length,'oferta','oferty','ofert')} · ${m.name}`;$('[data-message]').textContent=error||message;
   const emptyMarket=tab==='catalog'&&!marketOffers().some(o=>o.availability!=='out');
   if(['catalog','favorites'].includes(tab))$('.shop-offers').innerHTML=list.length?list.slice((page-1)*perPage,page*perPage).map(card).join(''):`<div class="shop-empty"><h4>${loading?'Ładowanie ofert…':tab==='favorites'?'Brak zapisanych produktów dla tej osoby':emptyMarket?'Szukaj bezpośrednio w sklepach':'Brak ofert dla tych filtrów'}</h4><p>${tab==='favorites'?'Zapisz wybrane produkty ikoną serca.':emptyMarket?'Wybierz sklep na tym rynku lub dodaj link do produktu.':'Zmień filtry lub sprawdź wyszukiwarkę sklepu.'}</p>${emptyMarket?'<button class="shop-refresh" data-open-stores>Otwórz listę sklepów</button>':'<button class="shop-refresh" data-reset-filters>Wyczyść filtry</button>'}</div>`;
   $('[data-page]').textContent=`${page} / ${Math.max(1,Math.ceil(list.length/perPage))}`;$('[data-prev]').disabled=page<=1;$('[data-next]').disabled=page>=Math.ceil(list.length/perPage);all('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===category)));$('[data-filter-count]').textContent=[storeId!=='all',color!=='all',kind!=='all',!!maxPrice,onlySize].filter(Boolean).length||'';
-  if(tab==='book')drawBook();if(tab==='family')renderFamily();if(tab==='compare')renderComparison();bindImages();
+  drawEdits();if(tab==='book')drawBook();if(tab==='family')renderFamily();if(tab==='compare')renderComparison();bindImages();
  }
  function addOffer(o){if(!o)return;const m=person(),existing=plan().items.find(i=>i.id===replaceId);const slot=existing?.slot||(['shoes','outer','extra'].includes(o.category)?o.category:plan().scope==='main'?'main':o.category==='bottom'?'bottom':['dress','set','romper','jumpsuit'].includes(o.garmentKind)?'main':'top');const i={id:existing?.id||uid(),memberId:existing?.memberId||m.id,slot,offer:structuredClone(o),size:existing?.size||personShoppingSize(m,plan(),o.category),quantity:existing?.quantity||1,owned:false,purchased:false,locked:false};if(existing)plan().items=plan().items.map(x=>x.id===i.id?i:x);else{if(plan().items.length>=72){announce('Maksymalnie 72 pozycje na liście.');return;}plan().items.push(i);}replaceId=null;emit();announce(`Dodano: ${m.name} · ${o.name}`);renderOffers();return i;}
  function renderFamily(){if(!project)return;const s=plan(),t=shoppingTotals(project,s,fx);$('.shop-family-board').innerHTML=project.members.map(m=>{const rows=s.items.filter(i=>i.memberId===m.id),subtotal=t.people.find(p=>p.memberId===m.id);return `<section class="shop-look-person"><header><div><h3>${esc(m.name)}</h3><span>${esc(personShoppingSize(m,s)||'Rozmiar do ustalenia')}</span></div><strong>${money(subtotal.subtotal,s.currency)}</strong></header><div class="shop-look-products">${rows.map(i=>`<article><button data-detail="${esc(i.offer.id)}" class="shop-look-image">${imageHTML(i.offer)}</button><div><span>${esc(SLOTS[i.slot])}${i.owned?' · własna szafa':''}</span><strong>${esc(i.offer.name)}</strong><small>${esc(merchantLabel(i.offer))} · ${esc(i.size||'Rozmiar do sprawdzenia')}</small><b>${money(i.owned?0:(convertMinor(i.offer.price,i.offer.currency,s.currency,fx)??NaN)*i.quantity,s.currency)}</b>${!i.owned?action('data-replace',i.id,'Zamiennik','shop-text-button'):''}</div></article>`).join('')||'<p>Brak wybranych produktów.</p>'}</div>${t.missing.filter(n=>n.memberId===m.id).length?`<button data-shop-person="${esc(m.id)}" class="shop-refresh">Uzupełnij zestaw →</button>`:''}</section>`;}).join('');bindImages($('.shop-family-board'));}
@@ -175,13 +208,22 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
   $('[data-saved-count]').textContent=s.savedLooks.length+' / 6';$('[data-saved-looks]').innerHTML=s.savedLooks.map(l=>`<div><strong>${esc(l.name)}</strong><span>${products(l.items.length)}</span>${action('data-load-look',l.id,'Otwórz','shop-text-button')}${action('data-delete-look',l.id,'Usuń','shop-text-button')}</div>`).join('');bindImages($('.shop-plan'));restore();
  }
  function openDetail(id){const o=offers.find(o=>o.id===id)||plan().items.find(i=>i.offer.id===id)?.offer;if(!o)return;detailId=id;const size=currentSize(o);$('[data-detail-content]').innerHTML=`<button class="shop-modal-close" data-close-detail aria-label="Zamknij szczegóły">×</button><div class="shop-detail-grid"><div><div class="shop-detail-main">${imageHTML(o)}</div><div class="shop-thumbnails">${o.images.map((image,i)=>`<button data-photo="${i}" aria-label="Zdjęcie ${i+1}"><img src="${esc(image)}" alt="" loading="lazy"></button>`).join('')}</div></div><div><span class="eyebrow dark">${esc(merchantLabel(o))}</span><h3>${esc(o.name)}</h3><p>${esc(o.color)}${o.ageNote?' · '+esc(o.ageNote):''}</p><strong class="shop-detail-price">${money(moneyMinor(o.price),o.currency)}</strong><p>Cena: ${new Date(o.checkedAt).toLocaleDateString('pl-PL')}</p><p>${o.sizes.length?'Rozmiary podane w źródle: '+esc(o.sizes.join(', ')):'Dostępne rozmiary sprawdź w sklepie.'}</p><label>Rozmiar dla ${esc(person().name)}<input data-detail-size value="${esc(size)}" maxlength="20" list="shop-detail-sizes"></label><datalist id="shop-detail-sizes">${o.sizes.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><p class="shop-detail-size-note">${sizeStatus(o,size)==='listed'?'Rozmiar widoczny podczas sprawdzania oferty.':'Rozmiar wymaga potwierdzenia w sklepie.'}</p><button data-detail-add="${esc(o.id)}" class="shop-primary">Dodaj do zestawu</button><a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" class="shop-merchant-link">Otwórz produkt w sklepie ↗</a>${o.sourcePage?`<a href="${esc(o.sourcePage)}" target="_blank" rel="noopener noreferrer" class="shop-source-link">Źródło ceny ↗</a>`:''}</div></div>`;$('.shop-detail').showModal();bindImages($('.shop-detail'));}
- function resetFilters(){query='';category='all';kind='all';storeId='all';color='all';maxPrice='';onlySize=false;page=1;$('[data-query]').value='';$('[data-kind]').value='all';$('[data-store]').value='all';$('[data-color]').value='all';$('[data-max]').value='';$('[data-size-filter]').checked=false;renderOffers();}
+ function resetFilters(){$('[data-recent-only]').checked=false;query='';category='all';kind='all';storeId='all';color='all';maxPrice='';onlySize=false;page=1;$('[data-query]').value='';$('[data-kind]').value='all';$('[data-store]').value='all';$('[data-color]').value='all';$('[data-max]').value='';$('[data-size-filter]').checked=false;renderOffers();}
  function generate(applyStrategy){const local=marketOffers();if(!local.some(o=>o.availability!=='out')){announce('Brak zapisanych ofert na tym rynku. Otwórz sklep i dodaj produkt z linku.');tab='catalog';renderOffers();$('.shop-direct').open=true;return;}if(!plan().allowOlderPrices&&!local.some(o=>o.availability!=='out'&&(priceAge(o)??99)<=14)){
   announce('Na tym rynku zapisane ceny mają ponad 14 dni. Możesz dopuścić je w preferencjach doboru.');return;
  }variants=shoppingVariants(project,plan(),local,fx,{colorFor:currentColor});if(applyStrategy){const v=variants.find(v=>v.id===applyStrategy);project.shopping=v.plan;emit(true);announce(v.totals.missing.length?`Dobór niepełny. Brakuje ${v.totals.missing.length} elementów — zmień ograniczenia lub dodaj produkty ręcznie.`:v.totals.overBudget?'Propozycja przekracza budżet.':'Propozycja gotowa. Rozmiary i cenę końcową potwierdź w sklepach.');}else{renderVariants();$('.shop-variants').scrollIntoView({behavior:'smooth',block:'center'});}}
  function download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
  const handleClick=e=>{
   const b=e.target.closest('button');if(!b||!host.contains(b)||!project)return;
+  if(b.hasAttribute('data-rotate-edit')){
+   activeEdit=(activeEdit+1)%suggestions.length;drawEdits();return;
+  }
+  if(b.dataset.acceptEdit){
+   const pick=generateEdits(project,person(),offers,fx).find(p=>p.key===b.dataset.acceptEdit);
+   if(!pick||!pick.add.length){drawEdits();return;}
+   plan().items.push(...pick.add.map(r=>({...r,id:uid(),offer:structuredClone(r.offer),locked:true,purchased:false,owned:false})));
+   emit();announce('Dodano do listy · '+person().name+' · '+pick.add.length);return;
+  }
   if(b.dataset.view==='book'){openBook();return;}
   if(b.dataset.piece||b.dataset.slide){
    if(b.dataset.slide){look=(look+Number(b.dataset.slide)+4)%4;piece=0;}
@@ -225,6 +267,7 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
   if(input.dataset.shippingStore){const value=moneyMinor(input.value),id=input.dataset.shippingStore;if(value!==null)s.shipping[id]={amount:value/100,currency:s.currency};else if(!input.value.trim())delete s.shipping[id];else return;emit();}
  };host.addEventListener('input',handleInput);
  const handleChange=e=>{const input=e.target;if(!project)return;let filter=true;if(input.hasAttribute('data-sort'))sort=input.value;else if(input.hasAttribute('data-store'))storeId=input.value;else if(input.hasAttribute('data-color'))color=input.value;else if(input.hasAttribute('data-kind'))kind=input.value;else if(input.hasAttribute('data-size-filter'))onlySize=input.checked;else filter=false;if(filter){page=1;renderOffers();return;}const s=plan();
+  if(input.hasAttribute('data-recent-only')){page=1;renderOffers();return;}
   if(input.hasAttribute('data-market')){
    s.market=input.value;s.storeIds=[];storeId='all';replaceId=null;variants=[];if(tab!=='book')tab='catalog';page=1;announce('');
    emit(true);renderMarket();renderOffers();renderVariants();return;

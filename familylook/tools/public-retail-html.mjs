@@ -93,8 +93,13 @@ const literalSize = value => {
 export function internationalGarment(name) {
   const n = fold(name);
   if (/pajama|pyjama|schlafanzug|badetoj|swimwear|badeanzug|sous-vetement/.test(n)) return null;
+  if (/\b(sztyblety|chelsea|mokasyny|loafers|trzewiki|stovler)\b/.test(n)) return {category:'shoes',garmentKind:'shoes'};
+  if (/\b(płaszcz|plaszcz|kurtka|frakke|mantel|overcoat|trenchcoat)\b/.test(n)) return {category:'outer',garmentKind:'outer'};
+  if (/\b(koszula|overshirt|skjorte)\b/.test(n)) return {category:'top',garmentKind:'shirt'};
+  if (/\b(sweter|golf|striktroje|trui|coltrui|kardigan)\b/.test(n)) return {category:'top',garmentKind:'sweater'};
+  if (/\b(midi|maxi|mini)kjole\b/.test(n)) return {category:'onepiece',garmentKind:'dress'};
   const top = /sweatshirt|sweat\b|sudadera|hoodie|t-shirt|pull\b|troja/.test(n);
-  const bottom = /jogg|sweatpant|sweatbuks|leggings|legging|trousers|pantalon|hose|byxor|bukser/.test(n);
+  const bottom = /\bjeans\b|chinos|spodnie|jogg|sweatpant|sweatbuks|leggings|legging|trousers|pantalon|hose|byxor|bukser/.test(n);
   if (top && bottom && /\b(set|satz|ensemble|conjunto|sat|outfit)\b/.test(n)) return {category:'onepiece',garmentKind:'set'};
   if (/\b(body|bodysuit|bodystocking|bodies)\b/.test(n)) return {category:'top',garmentKind:'bodysuit'};
   if (/\b(jacket|jacke|veste|manteau|jakke|jacka|abrigo|parka)\b/.test(n)) return {category:'outer',garmentKind:'outer'};
@@ -113,14 +118,14 @@ export function internationalGarment(name) {
 export function internationalColor(color) {
   const n = fold(color);
   const choices = [
-    ['navy',/navy|marine|marino|morkebla|dunkelblau/],
-    ['black',/black|schwarz|sort|noir|negro|svart/],
-    ['beige',/beige|cream|creme|ecru|off.white|sand/],
-    ['white',/white|weiss|hvid|vit\b|blanc|blanco/],
-    ['brown',/brown|braun|brun|marron|coffee|chocolate|chocolat/],
-    ['grey',/grey|gray|grau|gra\b|gris/],
-    ['green',/green|gron|grun|vert|verde|sage|olive|forest|swamp/],
-    ['blue',/blue|blau|bla\b|bleu|azul/],
+    ['navy',/granat|donkerblauw|navy|marine|marino|morkebla|dunkelblau/],
+    ['black',/czarn|zwart|black|schwarz|sort|noir|negro|svart/],
+    ['beige',/bezow|beige|cream|creme|ecru|off.white|sand/],
+    ['white',/biał|bial|white|weiss|hvid|vit\b|blanc|blanco/],
+    ['brown',/brazow|bruin|brown|braun|brun|marron|coffee|chocolate|chocolat/],
+    ['grey',/szar|grijs|grey|gray|grau|gra\b|gris/],
+    ['green',/zielon|groen|green|gron|grun|vert|verde|sage|olive|forest|swamp/],
+    ['blue',/niebiesk|blauw|blue|blau|bla\b|bleu|azul/],
     ['purple',/purple|lilac|lila|violet|morado/],
     ['pink',/pink|rosa|rose|lyserod/],
     ['red',/red\b|rot\b|rod\b|rouge|rojo|burdeos/],
