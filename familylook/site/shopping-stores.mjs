@@ -13,6 +13,15 @@ const polishStores=[
 ];
 
 const europeanStores = [
+  {id:'only',name:'ONLY',market:'DK',url:'https://www.only.com/da-dk/dametoej/jeans'},
+  {id:'bytom',name:'Bytom',market:'PL',url:'https://bytom.com.pl/c-plaszcze'},
+  {id:'modivo',name:'MODIVO',market:'PL',url:'https://modivo.pl/c/sztyblety-meskie-skorzane'},
+  {id:'selected',name:'SELECTED',market:'DK',url:'https://www.selected.com/da-dk/catalogue/herrer/skjorter'},
+  {id:'vila',name:'VILA',market:'DK',url:'https://www.vila.com/da-dk/kategorier/jeans/'},
+  {id:'yas',name:'Y.A.S',market:'DK',url:'https://www.y-a-s.com/da-dk/shop-per-kategori/kjoler/'},
+  {id:'pieces',name:'PIECES',market:'DK',url:'https://www.pieces.com/da-dk/toej/bukser/'},
+  {id:'vistula',name:'Vistula',market:'PL',url:'https://vistula.pl/koszule'},
+
   { id: 'nameit', name: 'NAME IT', market: 'DK', url: 'https://www.nameit.com/da-dk/ni-all/ni-all-sweats/sweatshirts-sweatpants/' },
   { id: 'jackjones', name: 'Jack & Jones', market: 'DK', url: 'https://www.jackjones.com/da-dk/' },
   { id: 'veromoda', name: 'Vero Moda', market: 'DK', url: 'https://www.veromoda.com/da-dk/toej/sweatshirts' },
@@ -40,6 +49,13 @@ const localHM = {
 const zalandoMarkets = { AT:'at', BE:'be', BG:'bg', CZ:'cz', EE:'ee', FI:'fi', GB:'co.uk', GR:'gr',
   HR:'hr', HU:'hu', IE:'ie', IT:'it', LT:'lt', LU:'lu', LV:'lv', NO:'no', PT:'pt', RO:'ro', SI:'si', SK:'sk' };
 const extraRoutes = [
+  {id:'ca',market:'NL',url:'https://www.c-and-a.com/nl/nl/shop/heren-kleding-sweatshirts-sweatvesten'},
+  {id:'ca',market:'AT',url:'https://www.c-and-a.com/at/de/shop/herren-bekleidung-sweatshirts-sweatjacken-sweatshirts'},
+  {id:'ca',market:'BE',url:'https://www.c-and-a.com/be/nl/shop/heren-kleding-sweatshirts-sweatvesten-sweatshirts'},
+  {id:'ca',market:'FR',url:'https://www.c-and-a.com/fr/fr/shop/homme-vetements-sweats-vestes-sweat-sweats'},
+  {id:'ca',market:'ES',url:'https://www.c-and-a.com/es/es/shop/hombre-categorias-sudaderas'},
+  {id:'ca',market:'CH',url:'https://www.c-and-a.com/ch/de/shop/herren-bekleidung-sweatshirts-sweatjacken-sweatshirts'},
+
   ...Object.entries(zalandoMarkets).map(([market,tld])=>({id:'zalando',market,url:'https://www.zalando.'+tld+'/'})),
   { id: 'ca', market: 'DE', url: 'https://www.c-and-a.com/de/de/shop', search: 'https://www.c-and-a.com/de/de/shop/search?q=' },
   { id: 'reserved', market: 'DE', url: 'https://www.reserved.com/de/de/', search: 'https://www.reserved.com/de/de/search?query=' },

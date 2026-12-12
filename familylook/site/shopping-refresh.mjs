@@ -1,6 +1,6 @@
 import { normalizeOffer } from './shopping-core.mjs?v=7';
 import { marketCurrency } from './shopping-markets.mjs?v=7';
-import { storesForMarket } from './shopping-stores.mjs?v=7';
+import { storesForMarket } from './shopping-stores.mjs?v=9';
 
 export const REFRESH_URL = 'https://raw.githubusercontent.com/dzimbo78-crypto/fitmystyle-studio/familylook-catalog/retail-refresh.json';
 const MAX_OFFERS = 12000;
