@@ -33,7 +33,7 @@ function renderShopping(){
  if(shoppingStudio){shoppingStudio.update(project,selectedPerson);return;}
  if(shoppingLoad)return;
  $('shopping').innerHTML='<p class="shopping-loading" role="status">Wczytywanie katalogu sklepów…</p>';
- shoppingLoad=import('./shopping-studio.mjs?v=7').then(({createShoppingStudio})=>{shoppingStudio=createShoppingStudio($('shopping'),{onChange:()=>persist(),onSelect:id=>{selectedPerson=id;renderMeasurements();}});shoppingStudio.update(project,selectedPerson);}).catch(()=>{$('shopping').innerHTML='<p class="shopping-loading" role="alert">Nie udało się wczytać zakupów. <button id="reload-shopping" class="shop-refresh">Odśwież stronę</button></p>';$('reload-shopping').onclick=()=>location.reload();});
+ shoppingLoad=import('./shopping-studio.mjs?v=8').then(({createShoppingStudio})=>{shoppingStudio=createShoppingStudio($('shopping'),{onChange:()=>persist(),onSelect:id=>{selectedPerson=id;renderMeasurements();}});shoppingStudio.update(project,selectedPerson);}).catch(()=>{$('shopping').innerHTML='<p class="shopping-loading" role="alert">Nie udało się wczytać zakupów. <button id="reload-shopping" class="shop-refresh">Odśwież stronę</button></p>';$('reload-shopping').onclick=()=>location.reload();});
 }
 function renderAll(){renderMembers();renderPalettes();renderPreview();renderMeasurements();renderReadiness();renderTemplates();renderShopping();}
 function download(content,filename,type='application/octet-stream'){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
@@ -53,3 +53,7 @@ init();enhancedStudio();history.record(project,uploadedOverlay);updateHistoryBut
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
 function updateMobileNavigation(){const hash=location.hash==='#live-studio'?'#builder':location.hash;document.querySelectorAll('.mobile-app-nav a').forEach(a=>{if(a.hash===hash)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}window.addEventListener('hashchange',updateMobileNavigation);updateMobileNavigation();
+
+document.querySelector('.hero-actions a[href="#lookbook"]')?.addEventListener('click',()=>{
+ if(location.hash==='#lookbook')document.getElementById('lookbook')?.click();
+});

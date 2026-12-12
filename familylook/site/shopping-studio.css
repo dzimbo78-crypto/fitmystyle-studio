@@ -19,3 +19,31 @@
 .shop-market-bar select{min-width:160px;max-width:100%;padding:8px 12px;border:1px solid #d8d8cd;border-radius:5px;background:#fcfbf7;color:inherit;font:inherit}
 .shop-market-bar small{margin-left:auto;color:#525c4e;font-size:.75rem}
 @media(max-width:550px){.shop-market-bar{padding:10px 12px}.shop-market-bar small{width:100%;margin-left:0}.shop-market-bar select{min-width:0;flex:1}}
+
+.shop-view-tabs,#lookbook{scroll-margin-top:94px}
+.lb-board:not([hidden]){display:grid;grid-template-columns:1.75fr 1fr;gap:clamp(12px,2vw,32px);align-items:start;margin-bottom:24px}
+.lb-stage{position:relative;background:#82766e url('./assets/looks.webp') no-repeat;background-size:200% 200%;aspect-ratio:561/701;border-radius:10px;overflow:hidden;touch-action:pan-y pinch-zoom}
+.lb-stage .lb-pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.lb-pin:before{content:'';border-radius:50%;width:11px;height:11px;background:white;box-shadow:0 0 0 5px #fff4,0 1px 5px #201d1ba3}
+.lb-pin:is(:hover,[aria-pressed=true]):before{background:#2b2924;box-shadow:0 0 0 4px white,0 0 0 9px #fff4}
+.lb-menu{min-width:0}
+.lb-nav,.lb-list button{display:flex;align-items:center;justify-content:space-between}
+.lb-nav{font-size:11px;letter-spacing:2px}
+.lb-nav button,.lb-list button{color:#34352d;background:none;border:0;height:42px}
+.lb-nav button{width:42px;border-radius:50%;border:1px solid #d5d3c9;font-size:20px}
+.lb-menu h3{margin:18px 0 4px;font:normal clamp(23px,2.2vw,34px)/1.08 Georgia,serif}
+.lb-menu small{color:#59614d;font-size:12px}
+.lb-list{margin:14px 0}
+.lb-list button{width:100%;border-bottom:1px solid #deddd5;font-size:13px;text-align:left;padding:0 5px}
+.lb-list button[aria-pressed=true]{background:#34362f;color:white;padding:0 10px}
+.lb-menu details{padding:10px 0}
+.lb-menu summary,.lb-menu a{cursor:pointer;font-size:13px}
+.lb-menu a{display:inline-block;margin:12px 12px 0 0;text-decoration:underline}
+@media(max-width:980px){
+.lb-board:not([hidden]){grid-template-columns:100%}
+.lb-stage{width:min(100%,510px);margin:auto}
+.lb-menu h3{margin-top:4px}
+.lb-nav{float:right;gap:6px;letter-spacing:0}
+.lb-list{clear:both;display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 0}
+.lb-list button,.lb-list button[aria-pressed=true]{width:auto;border:1px solid #dddcd2;border-radius:20px;padding:0 10px;font-size:12px;height:36px}
+}
