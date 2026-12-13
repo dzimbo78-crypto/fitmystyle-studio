@@ -47,3 +47,27 @@ test('Store routes match thumbnails and product hosts for reviewed listings',()=
  }
  for(const [name,slot] of [['Płaszcz zimowy','outer'],['Sztyblety','shoes'],['SLIM FIT SKJORTE','top'],['175 FLEX CHINOS','bottom'],['ULDBLANDING FRAKKE','outer']])assert.equal(internationalGarment(name).category,slot);
 });
+
+import {searchOffers} from '../site/shopping-core.mjs';
+import {productLinks} from '../tools/public-retail-html.mjs';
+import {template} from '../site/atelier.mjs';
+test('Compose from a product, keep other pieces, refuse unavailable pins',()=>{
+ const {p,m,pick}=setup(),first=pick()[0];
+ const [top,...rest]=first.rows;
+ const pins=Object.fromEntries(rest.map(r=>[r.slot,r.offer.id]));
+ const next=generateEdits(p,m,catalog,fx,now,{pins,required:['top'],exclude:[top.offer.id],omit:first.missing});
+ assert.ok(next.length);
+ for(const edit of next){
+  assert.notEqual(edit.rows[0].offer.id,top.offer.id);
+  assert.deepEqual(edit.rows.slice(1),rest);
+  assert.equal(template(edit.rows)>=2,!!pins.outer);
+ }
+ assert.deepEqual(generateEdits(p,m,catalog,fx,now,{pins:{top:'missing'}}),[]);
+});
+test('Translated tailoring searches and URL admission for structured collections',()=>{
+ const rows=[{name:'Hvid skjorte',garmentKind:'shirt'},{name:'Kurtka',garmentKind:'outer'}];
+ assert.deepEqual(searchOffers(rows,{query:'biała koszula'}),[rows[0]]);
+ assert.deepEqual(searchOffers(rows,{query:'płaszcz'}),[]);
+ const html='<script type="application/ld+json">{"@type":"ItemList","itemListElement":[{"item":{"url":"/p/a"}},{"url":"/p/a"},{"url":"https://bad.example/p/b"}]}</script>';
+ assert.deepEqual(productLinks(html,'https://shop.example/',v=>v.startsWith('https://shop.example/p/')),['https://shop.example/p/a']);
+});

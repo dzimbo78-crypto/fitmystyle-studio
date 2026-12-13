@@ -185,7 +185,10 @@ async function readSource({host,offers,collections}) {
       if (!links.length) continue;
       const candidatesHere = links.filter(url=>policy.allows(url)&&!candidates.some(c=>c.url===url));
       const offset = cycle % Math.max(1,candidatesHere.length);
-      for (const url of [...candidatesHere.slice(offset),...candidatesHere.slice(0,offset)].slice(0,2)) {
+      const pool=rotate(candidatesHere,offset);
+      // Reserve one discovery slot for new tailoring and rotate the other freely.
+      const lead=pool.find(url=>!baseByURL.has(url)&&/koszul[ae]-|skjorte|chino|shirt-|frakke|plaszcz|loafer|sztyblet|merino|tailored|chelsea/i.test(new URL(url).pathname));
+      for (const url of (lead?[lead,...pool.filter(link=>link!==lead)]:pool).slice(0,2)) {
         candidates.push({url,source,previous:baseByURL.get(url)});
       }
     } catch { /* One collection can fail while its other sources remain usable. */ }

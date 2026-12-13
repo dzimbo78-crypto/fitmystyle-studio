@@ -61,3 +61,23 @@
 .ed-actions{margin-top:16px}
 .ed-actions button{padding:12px 16px;border-radius:6px;border:1px solid #bbb6a9;font-size:13px}
 .ed-actions button:not(.shop-primary){background:transparent;color:inherit}
+.ed-search,.ed-results button{display:flex;align-items:center;gap:8px}
+.ed-search{margin:12px 0}
+.ed-search input{flex:1;min-width:0;background:#fff;border:1px solid #d5cfc4;padding:12px;border-radius:6px;font-size:16px}
+.ed-results{max-height:300px;overflow:auto}
+.ed-results button,.ed-search button,.ed-link,.ed-garment button{background:transparent;color:inherit;border:none;text-align:left;padding:8px;font-size:13px}
+.ed-results button{width:100%;border-bottom:1px solid #dad5cb}
+.ed-results img{width:52px;height:60px;object-fit:contain}
+.ed-link{width:100%}
+.ed-link,.ed-garment button[data-swap],.ed-search button{text-decoration:underline;text-underline-offset:3px}
+.atelier{display:grid;grid-template-columns:29% 42% 29%;align-items:center;background:#d0c6be;margin:10px 0 16px;padding:8px;border-radius:8px;container-type:inline-size}
+.atelier figure{margin:0;position:relative;align-self:stretch;display:grid;align-content:center}
+.atelier canvas{display:block;width:100%;max-height:610px;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+.atelier figcaption{font-size:11px;text-align:center;padding:6px}
+.ed-garment{background:#fffcf8;border-radius:6px;overflow:hidden;max-width:210px;margin:6px auto}
+.ed-garment button{display:block;width:100%;font-size:12px;padding:0}
+.ed-garment img,.ed-garment .shop-image-empty{display:block;width:100%;height:clamp(90px,24cqw,178px);object-fit:contain;background:#fff}
+.ed-garment button>:is(b,span,small){display:block;margin:4px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-garment button[data-swap]{padding:8px}
+.ed-note{font-size:13px;margin:6px 0}
+@container (max-width:460px){.ed-garment button{font-size:11px}.ed-garment small,.ed-garment span:not(.shop-image-empty){display:none}.ed-garment button>b{margin:4px}.atelier figcaption{font-size:10px}}

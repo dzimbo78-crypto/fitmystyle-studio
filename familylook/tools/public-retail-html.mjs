@@ -53,12 +53,13 @@ export function robotPolicy(text) {
   };
 }
 
-function structuredProducts(html) {
+function structuredProducts(html, onList) {
   const products = [];
   const visit = node => {
     for (const item of array(node)) {
       if (!item || typeof item !== 'object') continue;
       if (typed(item,'Product') || typed(item,'ProductGroup')) products.push(item);
+      if(onList && typed(item,'ItemList')) onList(array(item.itemListElement));
       visit(item['@graph']);
       visit(item.mainEntity);
     }
@@ -188,5 +189,13 @@ export function productLinks(html, collection, accepts) {
     if (url && accepts(url)) result.add(url);
     if (result.size >= 100) break;
   }
+  if(result.size<100) structuredProducts(html, entries=>{
+    for(const entry of entries){
+      if(result.size>=100) break;
+      const item=entry?.item??entry;
+      const url=urlAt(typeof item==='string'?item:item?.url||item?.['@id']||entry?.url,collection);
+      if(url&&accepts(url)) result.add(url);
+    }
+  });
   return [...result];
 }
