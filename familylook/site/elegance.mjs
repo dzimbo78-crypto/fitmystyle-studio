@@ -14,7 +14,7 @@ export function styleSlot(o){
  if(o.category==='shoes'&&/chelsea|sztyblet|loafer|mokasyn|półbut|oxford|derby/i.test(o.name))return 'shoes';
  if(o.category==='outer'&&/płaszcz|frakke|trencz|wełn|skórzan|leather|mantel|overcoat/i.test(o.name))return 'outer';
 }
-export function generateEdits(project,person,offers,fx,now=Date.now()){
+export function generateEdits(project,person,offers,fx,now=Date.now(),{pins={},exclude=[],required=[],omit=[]}={}){
  const plan=project.shopping;
  if(person.group!=='adult'||person.shape==='female')return [];
  const slots=['top','bottom','shoes','outer'];
@@ -23,7 +23,7 @@ export function generateEdits(project,person,offers,fx,now=Date.now()){
   if(o.market!==plan.market||!o.image||o.availability==='out'||!audienceMatches(o,person)||
     plan.storeIds.length&&!plan.storeIds.includes(o.storeId))continue;
   const slot=styleSlot(o);
-  if(!slot)continue;
+  if(!slot||omit.includes(slot)||exclude.includes(o.id)||pins[slot]&&pins[slot]!==o.id)continue;
   if(Date.parse(o.checkedAt)>now+60000)continue;
   const size=personShoppingSize(person,plan,slot),status=sizeStatus(o,size),age=priceAge(o,now);
   if(status==='mismatch'||(!plan.allowUnknownSizes&&status!=='listed')||
@@ -47,12 +47,12 @@ export function generateEdits(project,person,offers,fx,now=Date.now()){
   const base=shoppingTotals(project,plan,fx);
   let states=[{rows:[],score:0,totals:base}];
   for(const slot of slots){
-   const ranked=groups[slot].map(x=>{
+   const ranked=groups[slot].filter(x=>slot!=="top"||x.offer.garmentKind===edit.top).map(x=>{
     const rank=edit.palette.indexOf(x.offer.colorFamily);
     return {...x,score:x.quality+Math.min(4,colours.get(x.offer.colorFamily)?.size||0)+(rank<0?-5:10-rank)+(x.offer.garmentKind===edit.top?13:0)};
    }).sort((a,b)=>b.score-a.score||a.value-b.value);
    const options=[...new Set([...ranked.slice(0,7),...ranked.slice().sort((a,b)=>a.value-b.value).slice(0,3)])];
-   const next=states.slice();
+   const next=pins[slot]||required.includes(slot)||slot==="top"||slot==="bottom"?[]:states.slice();
    for(const state of states)for(const x of options){
     const rows=[...state.rows,{memberId:person.id,quantity:1,offer:x.offer,size:x.size,slot}];
     const add=rows.filter(r=>!plan.items.some(i=>i.memberId===person.id&&i.offer.id===r.offer.id));
@@ -62,7 +62,8 @@ export function generateEdits(project,person,offers,fx,now=Date.now()){
     const contrast=slot==='bottom'&&rows[0].offer.colorFamily===x.offer.colorFamily?5:0;
     next.push({rows,add,totals,score:state.score+x.score+(slot==='outer'?25:slot==='shoes'?55:100)-contrast});
    }
-   states=next.sort((a,b)=>b.score-a.score||a.totals.total-b.totals.total).slice(0,32);
+   const best=next.sort((a,b)=>b.score-a.score||a.totals.total-b.totals.total).slice(0,28);
+   states=[...new Set([...best,...next.sort((a,b)=>a.totals.total-b.totals.total).slice(0,4)])];
   }
   const choice=states.find(s=>s.rows.some(r=>r.offer.garmentKind===edit.top)&&s.rows.length>=2&&!seen.has(s.rows.map(r=>r.offer.id).join('|'))&&s.rows.some(r=>r.slot==='top')&&s.rows.some(r=>r.slot==='bottom'));
   if(!choice)continue;
