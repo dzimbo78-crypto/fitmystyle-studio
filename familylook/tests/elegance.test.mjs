@@ -71,3 +71,21 @@ test('Translated tailoring searches and URL admission for structured collections
  const html='<script type="application/ld+json">{"@type":"ItemList","itemListElement":[{"item":{"url":"/p/a"}},{"url":"/p/a"},{"url":"https://bad.example/p/b"}]}</script>';
  assert.deepEqual(productLinks(html,'https://shop.example/',v=>v.startsWith('https://shop.example/p/')),['https://shop.example/p/a']);
 });
+
+import {currentSeason,springOffers,seasonalEdits,fitsSeason} from '../site/seasons.mjs';
+test('Northern seasons and distinct inspiration palettes',()=>{
+ assert.deepEqual(Array.from({length:12},(_,i)=>currentSeason(new Date(2026,i,15))),[3,3,0,0,0,1,1,1,2,2,2,3]);
+ for(const woman of [true,false])for(let i=0;i<4;i++)
+  assert.notDeepEqual(seasonalEdits(i,woman)[0].target,seasonalEdits(i,woman,1)[0].target);
+});
+test('Seasonal womenswear keeps audience, date, shipping and budget constraints',()=>{
+ const {p}=setup(),woman=p.members.find(m=>m.shape==='female'&&m.group==='adult');
+ const rows=[...springOffers.map(normalizeOffer),...catalog.filter(o=>o.category==='bottom').slice(0,1).map(o=>({...o,name:'Spodnie w kant',market:'PL',audience:'woman',currency:'PLN',price:99,availability:'in',sizesKnown:false,sizes:[]}))].map(o=>({...o,checkedAt:'2026-12-20'}));
+ for(let season=0;season<4;season++){
+  const sets=generateEdits(p,woman,rows,fx,Date.parse('2026-12-21'),{season});
+  assert.ok(sets.length);
+  assert.ok(sets.every(s=>s.totals.total<=80000&&s.rows.every(r=>r.offer.audience==='woman'&&fitsSeason(r.offer,r.slot,season))));
+ }
+ assert.equal(fitsSeason({name:'Golf',garmentKind:'sweater'},'top',1),false);
+ assert.equal(fitsSeason({name:'Botki'},'shoes',1),false);
+});
