@@ -1,5 +1,6 @@
+import {seasons,currentSeason,springOffers,fitsSeason} from './seasons.mjs';
 import {dress} from './atelier.mjs';
-import {generateEdits,styleSlot} from './elegance.mjs?v=10';
+import {generateEdits,styleSlot} from './elegance.mjs?v=11';
 import {board,parts,similar} from './lookbook.mjs?v=9';
 import {safeText as esc,chooseTemplate} from './domain.mjs';
 import {memberColor} from './photo-catalog.mjs';
@@ -93,7 +94,7 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
     data('./data/exchange-rates.json').catch(()=>null),
    ]);
    if(destroyed)return;
-   base=[...polish.offers,...europe.offers];
+   base=[...polish.offers,...europe.offers,...springOffers];
    fx=rates;loaded=true;error='';
    applyCatalog(lastRefresh);
    if(project){renderMarket();renderPlan();renderOffers();}
@@ -123,14 +124,14 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
    const span=document.createElement('span');span.className='shop-image-empty';span.textContent='Zdjęcie w sklepie ↗';img.replaceWith(span);};
   img.onerror=fallback;if(img.complete&&!img.naturalWidth)fallback();
  });}
- function card(o){const value=convertMinor(o.price,o.currency,plan().currency,fx),age=priceAge(o),size=sizeStatus(o,currentSize(o)),favorite=plan().favorites.includes(o.id),reasons=offerReasons(o,person(),plan(),currentColor());return `<article class="shop-offer" data-offer-id="${esc(o.id)}"><button class="shop-offer-image" data-detail="${esc(o.id)}" aria-label="Zobacz ${esc(o.name)}">${imageHTML(o)}<span class="shop-store-badge">${esc(merchantLabel(o))}</span>${age>14?'<span class="shop-old-badge">Starsza cena</span>':''}</button><button data-favorite="${esc(o.id)}" class="shop-heart" aria-label="${favorite?'Usuń z ulubionych':'Zapisz w ulubionych'}: ${esc(o.name)}" aria-pressed="${favorite}">${favorite?'♥':'♡'}</button><div class="shop-offer-body"><h4><button class="shop-name-button" data-detail="${esc(o.id)}">${esc(o.name)}</button></h4><p><span class="shop-color-dot" style="background:${COLORS[o.colorFamily]}"></span>${esc(o.color||colorNames[o.colorFamily])}</p><div class="shop-offer-price"><strong>${money(moneyMinor(o.price),o.currency)}</strong>${o.currency!==plan().currency&&value!==null?`<small>≈ ${money(value,plan().currency)}</small>`:''}</div><div class="shop-offer-meta"><span>${size==='listed'?'Rozmiar '+esc(currentSize(o))+' podany':size==='mismatch'?'Brak wskazanego rozmiaru w źródle':currentSize(o)?'Rozmiar '+esc(currentSize(o))+' do sprawdzenia':'Podaj rozmiar'}</span><span>${age===0?'Cena z dzisiaj':age===null?'Data ceny nieznana':'Cena: '+new Date(o.checkedAt).toLocaleDateString('pl-PL')}</span></div>${reasons.length?`<div class="shop-match-tags">${reasons.map(r=>`<span>${r}</span>`).join('')}</div>`:''}<div class="shop-card-actions"><button data-add-offer="${esc(o.id)}">${replaceId?'Wybierz zamiennik':'Dodaj do zestawu'} +</button><button data-compare="${esc(o.id)}" aria-pressed="${compareIds.includes(o.id)}" aria-label="Porównaj ${esc(o.name)}">⇄</button></div>${!replaceId&&person().group==='adult'&&person().shape==='male'&&styleSlot(o)&&o.market===plan().market&&o.image?`<button class="ed-link" data-seed="${esc(o.id)}">Dobierz resztę →</button>`:''}</div></article>`;}
- let suggestions=[],activeEdit=0,editOptions={},editContext='';
- const buildEdits=options=>generateEdits(project,person(),offers,fx,Date.now(),options);
+ function card(o){const value=convertMinor(o.price,o.currency,plan().currency,fx),age=priceAge(o),size=sizeStatus(o,currentSize(o)),favorite=plan().favorites.includes(o.id),reasons=offerReasons(o,person(),plan(),currentColor());return `<article class="shop-offer" data-offer-id="${esc(o.id)}"><button class="shop-offer-image" data-detail="${esc(o.id)}" aria-label="Zobacz ${esc(o.name)}">${imageHTML(o)}<span class="shop-store-badge">${esc(merchantLabel(o))}</span>${age>14?'<span class="shop-old-badge">Starsza cena</span>':''}</button><button data-favorite="${esc(o.id)}" class="shop-heart" aria-label="${favorite?'Usuń z ulubionych':'Zapisz w ulubionych'}: ${esc(o.name)}" aria-pressed="${favorite}">${favorite?'♥':'♡'}</button><div class="shop-offer-body"><h4><button class="shop-name-button" data-detail="${esc(o.id)}">${esc(o.name)}</button></h4><p><span class="shop-color-dot" style="background:${COLORS[o.colorFamily]}"></span>${esc(o.color||colorNames[o.colorFamily])}</p><div class="shop-offer-price"><strong>${money(moneyMinor(o.price),o.currency)}</strong>${o.currency!==plan().currency&&value!==null?`<small>≈ ${money(value,plan().currency)}</small>`:''}</div><div class="shop-offer-meta"><span>${size==='listed'?'Rozmiar '+esc(currentSize(o))+' podany':size==='mismatch'?'Brak wskazanego rozmiaru w źródle':currentSize(o)?'Rozmiar '+esc(currentSize(o))+' do sprawdzenia':'Podaj rozmiar'}</span><span>${age===0?'Cena z dzisiaj':age===null?'Data ceny nieznana':'Cena: '+new Date(o.checkedAt).toLocaleDateString('pl-PL')}</span></div>${reasons.length?`<div class="shop-match-tags">${reasons.map(r=>`<span>${r}</span>`).join('')}</div>`:''}<div class="shop-card-actions"><button data-add-offer="${esc(o.id)}">${replaceId?'Wybierz zamiennik':'Dodaj do zestawu'} +</button><button data-compare="${esc(o.id)}" aria-pressed="${compareIds.includes(o.id)}" aria-label="Porównaj ${esc(o.name)}">⇄</button></div>${!replaceId&&person().group==='adult'&&styleSlot(o)&&o.market===plan().market&&o.image?`<button class="ed-link" data-seed="${esc(o.id)}">Dobierz resztę →</button>`:''}</div></article>`;}
+ let season=currentSeason(),variant=0,preview=false,suggestions=[],activeEdit=0,editOptions={},editContext='';
+ const buildEdits=options=>generateEdits(project,person(),offers,fx,Date.now(),{...options,season,variant});
  function findPieces(input){
   const root=$('.ed-results'),s=plan(),m=person();
   if(!input.value.trim()){root.replaceChildren();return;}
   const matches=searchOffers(offers,{query:input.value,market:s.market,person:m,hasPhoto:true,fx,currency:s.currency})
-   .filter(o=>styleSlot(o)&&(!s.storeIds.length||s.storeIds.includes(o.storeId))&&(s.allowOlderPrices||(priceAge(o)??99)<=14))
+   .filter(o=>styleSlot(o)&&fitsSeason(o,styleSlot(o),season)&&(!s.storeIds.length||s.storeIds.includes(o.storeId))&&(s.allowOlderPrices||(priceAge(o)??99)<=14))
    .sort((a,b)=>a.price-b.price);
   root.innerHTML=matches.slice(0,12).map(o=>`<button data-seed="${esc(o.id)}">${imageHTML(o)}${esc(o.name)} · ${esc(merchantLabel(o))} · ${money(moneyMinor(o.price),o.currency)}</button>`).join('')||'<p>Brak wyników w wybranych sklepach i zakresie dat.</p>';
   bindImages(root);
@@ -149,34 +150,49 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
   suggestions=buildEdits(editOptions);
   if(activeEdit>=suggestions.length)activeEdit=0;
   const pick=suggestions[activeEdit];
+  const female=m.shape==='female';
+  const art=`<div class="season-art ${variant?"second":""}" role="img" aria-label="${seasons[season]} · ${female?'stylizacja damska':'stylizacja męska'}" style="background-position:${season*100/3}% ${female?100:0}%"></div>`;
   const heading=`<div class="ed-label">ELEGANCJA · ATELIER</div>
-   ${m.group==='adult'&&m.shape==='male'?`<div class="ed-search"><input type="search" data-find-piece maxlength="90" aria-label="Znajdź bazę stylizacji" placeholder="Zacznij od produktu, np. biała koszula">${editOptions.pins?'<button data-unpin>Od nowa</button>':''}</div><div class="ed-results"></div>`:''}`;
+   <div class="season-tabs">${seasons.map((name,i)=>`<button data-season="${i}" aria-pressed="${season===i}">${name}</button>`).join('')}</div>
+   <div class="season-people">${project.members.filter(a=>a.group==='adult').map(a=>`<button data-shop-person="${esc(a.id)}" aria-pressed="${a.id===m.id}">${esc(a.name)} · ${a.shape==='female'?'Damskie':'Męskie'}</button>`).join('')}</div>
+   <div class="season-choices">${[0,1].map(i=>`<button data-inspiration="${i}" aria-pressed="${i===variant}"><span class="season-art ${i?'second':''}" style="background-position:${season*100/3}% ${female?100:0}%"></span>Inspiracja ${i+1}</button>`).join('')}</div>
+   ${m.group==='adult'?`<div class="ed-search"><input type="search" data-find-piece maxlength="90" aria-label="Znajdź bazę stylizacji" placeholder="Zacznij od produktu, np. biała koszula">${editOptions.pins?'<button data-unpin>Od nowa</button>':''}</div><div class="ed-results"></div>`:''}`;
   if(!pick){
-   root.innerHTML=heading+'<p>'+(!loaded?'Wczytywanie ofert…':m.group!=='adult'||m.shape==='female'?'Wybierz dorosłego mężczyznę, aby dobrać stylizację.':'Brak pasującej góry i spodni w ramach wybranego budżetu i filtrów. Sprawdź sklepy pod planszą.')+'</p>';
+   root.innerHTML=heading+art+'<p>'+(!loaded?'Wczytywanie ofert…':m.group!=='adult'?'Wybierz osobę dorosłą.':'Brak pasującej góry i spodni w ramach wybranego budżetu i filtrów. Sprawdź katalog lub zmień filtry.')+'</p>';
    return;
   }
   const check=pick.rows.filter(r=>sizeStatus(r.offer,r.size)!=='listed').length;
   root.innerHTML=heading+`<div class="ed-title"><h3>${esc(pick.name)}</h3><span>${esc(m.name)} · ${esc(marketName(s.market))}</span></div>
    <div class="atelier">
     <div>${pick.rows.filter(r=>['top','shoes'].includes(r.slot)).map(garment).join('')}</div>
-    <figure><canvas width="376" height="977" role="img" aria-label="Poglądowa sylwetka w kolorach zestawu"></canvas><figcaption>Wizualizacja${pick.missing.includes('shoes')?' · buty poza zestawem':''}</figcaption></figure>
+    <figure>${preview&&!female?'<canvas width="376" height="977" role="img" aria-label="Poglądowa sylwetka w kolorach zestawu"></canvas>':art}<figcaption>${preview&&!female?'Wizualizacja kolorów':'Inspiracja · '+seasons[season]}${female?'':`<button data-preview>${preview?'Pokaż inspirację':'Kolory zestawu'}</button>`}</figcaption></figure>
     <div>${pick.rows.filter(r=>['outer','bottom'].includes(r.slot)).reverse().map(garment).join('')}</div>
    </div><div class="ed-note" role="status"></div>
    <div class="ed-summary"><strong>Razem z listą i dostawą · ${money(pick.totals.total,s.currency)}</strong><span>Pozostaje ${money(pick.totals.remaining,s.currency)}</span></div>
    <small>${[pick.missing.length?'Poza zestawem — '+pick.missing.map(k=>categories[k].toLowerCase()).join(', '):'',check?'Rozmiary do sprawdzenia · '+check:'',pick.totals.groups.some(g=>g.shippingEstimated)?'Dostawa szacowana':'',pick.rows.some(r=>priceAge(r.offer)>14)?'Starsze ceny':''].filter(Boolean).join(' · ')}</small>
    <div class="ed-actions"><button class="shop-primary" data-accept-edit="${esc(pick.key)}" ${pick.add.length?'':'disabled'}>${pick.add.length?'Dodaj do listy · +'+money(pick.delta,s.currency):'Na liście'}</button>
    ${suggestions.length>1?`<button data-rotate-edit>Inny zestaw · ${activeEdit+1}/${suggestions.length} ↻</button>`:''}</div>`;
-  dress(root.querySelector("canvas"),pick.rows);bindImages(root);
+  const canvas=root.querySelector("canvas");
+  if(canvas)dress(canvas,pick.rows);
+  bindImages(root);
  }
  let look=0,piece=0;
  function openBook(){
   tab='book';replaceId=null;page=1;
   const man=project.members.find(p=>p.group==='adult'&&p.shape==='male');
-  if(man&&(person().group!=='adult'||person().shape!=='male')){selectedId=man.id;onSelect(selectedId);renderPeople();}
+  if(man&&person().group!=='adult'){selectedId=man.id;onSelect(selectedId);renderPeople();}
   renderOffers();
  }
  function drawBook(){
-  const m=person(),item=parts(look)[piece],market=plan().market;
+  const m=person(),market=plan().market;
+  if(m.shape==='female'&&m.group==='adult'){
+   book.hidden=true;
+   $('[data-results-count]').textContent='Podobne produkty · '+seasons[season];
+   const list=searchOffers(offers,{market,person:m,hasPhoto:true}).filter(o=>styleSlot(o)&&fitsSeason(o,styleSlot(o),season)&&(!plan().storeIds.length||plan().storeIds.includes(o.storeId))&&(plan().allowOlderPrices||(priceAge(o)??99)<=14));
+   $('.shop-offers').innerHTML=list.sort((a,b)=>Number(b.category==='top')-Number(a.category==='top')).slice(0,12).map(card).join('');
+   return;
+  }
+  const item=parts(look)[piece];
   const list=similar(offers,m,market,item,currentSize);
   const el=$('.lb-board');
   el.innerHTML=board(look,piece,m,market,personShoppingSize(m,plan(),item[2])||'');
@@ -237,6 +253,13 @@ export function createShoppingStudio(host,{onChange=()=>{},onSelect=()=>{}}={}){
  function download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
  const handleClick=e=>{
   const b=e.target.closest('button');if(!b||!host.contains(b)||!project)return;
+  if(b.hasAttribute('data-inspiration')){
+   variant=Number(b.dataset.inspiration);activeEdit=0;editOptions={};preview=false;drawEdits();return;
+  }
+  if(b.hasAttribute('data-season')){
+   season=Number(b.dataset.season);activeEdit=0;editOptions={};preview=false;piece=0;renderOffers();return;
+  }
+  if(b.hasAttribute('data-preview')){preview=!preview;drawEdits();return;}
   if(b.dataset.seed||b.hasAttribute('data-unpin')){
    const o=offers.find(o=>o.id===b.dataset.seed);
    editContext=person().id+'|'+plan().market;

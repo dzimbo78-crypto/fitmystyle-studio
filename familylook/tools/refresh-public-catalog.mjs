@@ -1,3 +1,4 @@
+import {springOffers} from "../site/seasons.mjs";
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { setTimeout as wait } from 'node:timers/promises';
 import { parseExchangeTable, exchangeURL } from './refresh-exchange-rates.mjs';
@@ -126,6 +127,7 @@ async function fetchText(url, accepts, policy, redirects=0) {
 }
 
 const base = (await Promise.all(['retail-catalog.json','retail-europe.json'].map(name=>data(new URL(name,siteData))))).flatMap(file=>file.offers);
+base.push(...springOffers);
 const output = process.argv[2];
 if (!output) throw Error('Pass the output path and optionally the previous snapshot.');
 const previous = process.argv[3] ? await data(process.argv[3]).catch(()=>null) : null;

@@ -81,3 +81,24 @@
 .ed-garment button[data-swap]{padding:8px}
 .ed-note{font-size:13px;margin:6px 0}
 @container (max-width:460px){.ed-garment button{font-size:11px}.ed-garment small,.ed-garment span:not(.shop-image-empty){display:none}.ed-garment button>b{margin:4px}.atelier figcaption{font-size:10px}}
+.season-tabs,.season-people{display:flex;gap:4px;margin:12px 0;flex-wrap:wrap}
+.season-tabs button,.season-people button,.atelier figcaption button{background:transparent;color:inherit;font-size:13px;border:0;padding:11px 6px;border-radius:5px}
+.season-tabs button{flex:1;background:#e8e2d9}
+.season-tabs button[aria-pressed=true]{background:#35261f;color:white}
+.season-people button[aria-pressed=true],.atelier figcaption button{text-decoration:underline;text-underline-offset:4px}
+.season-art{width:min(100%,384px);margin:auto;aspect-ratio:3/4;background:url(assets/seasons.webp) no-repeat;background-size:400% 200%;border-radius:6px}
+.atelier:has(.season-art){grid-template-columns:24% 52% 24%;background:#dfd7cc}
+.atelier figure:has(.season-art){grid-template-columns:100%;padding:6px}
+.atelier figcaption button{display:block;margin:auto}
+@media(max-width:600px){
+.atelier:has(.season-art){display:flex;flex-direction:column;align-items:stretch}
+.atelier figure:has(.season-art){order:-1}
+.atelier:has(.season-art)>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.atelier:has(.season-art) .ed-garment{width:100%;min-width:0;margin:3px auto}
+.atelier:has(.season-art) .ed-garment img{height:132px}
+}
+.season-art.second{background-image:url(assets/second.webp)}
+.season-choices{display:flex;gap:8px}
+.season-choices button{flex:1;display:flex;gap:9px;align-items:center;font-size:12px;padding:4px;background:transparent;color:inherit;border:1px solid #d5cfc4;border-radius:7px}
+.season-choices button[aria-pressed=true]{border-color:#35261f;background:#fffcf8}
+.season-choices span{width:44px;margin:0}

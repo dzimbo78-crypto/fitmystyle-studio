@@ -95,7 +95,8 @@ export function internationalGarment(name) {
   const n = fold(name);
   if (/pajama|pyjama|schlafanzug|badetoj|swimwear|badeanzug|sous-vetement/.test(n)) return null;
   if (/\b(sztyblety|chelsea|mokasyny|loafers|trzewiki|stovler)\b/.test(n)) return {category:'shoes',garmentKind:'shoes'};
-  if (/\b(płaszcz|plaszcz|kurtka|frakke|mantel|overcoat|trenchcoat)\b/.test(n)) return {category:'outer',garmentKind:'outer'};
+  if (/\b(płaszcz|plaszcz|kurtka|frakke|mantel|marynarka|blazer|overcoat|trenchcoat)\b/.test(n)) return {category:'outer',garmentKind:'outer'};
+  if (/\b(bluzka|blouse)\b/.test(n)) return {category:"top",garmentKind:"blouse"};
   if (/\b(koszula|overshirt|skjorte)\b/.test(n)) return {category:'top',garmentKind:'shirt'};
   if (/\b(sweter|golf|striktroje|trui|coltrui|kardigan)\b/.test(n)) return {category:'top',garmentKind:'sweater'};
   if (/\b(midi|maxi|mini)kjole\b/.test(n)) return {category:'onepiece',garmentKind:'dress'};

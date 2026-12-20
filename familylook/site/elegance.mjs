@@ -1,3 +1,4 @@
+import {seasonalEdits,fitsSeason,currentSeason,seasons} from './seasons.mjs';
 import {audienceMatches,shoppingTotals,priceAge,sizeStatus,personShoppingSize,convertMinor} from './shopping-core.mjs?v=7';
 
 // Seasonal editorial rules. The rotation uses current inventory, not sales or popularity data.
@@ -9,21 +10,21 @@ export const edits=[
 ];
 export function styleSlot(o){
  if(/dres|sport|jogg|cargo|szort|shorts|piżam|legging|hoodie|softshell|parka|puchow|sneaker|t-shirt|dziecięc|chłopięc|print|nadruk|sweat|bermud|linen shorts/i.test(o.name))return;
- if(o.category==='top'&&['shirt','sweater'].includes(o.garmentKind))return 'top';
- if(o.category==='bottom'&&/chino|kant|garnitur|tailored|elegan|wełn|sheren|lazaro|formal|slacks|habitbuks/i.test(o.name))return 'bottom';
- if(o.category==='shoes'&&/chelsea|sztyblet|loafer|mokasyn|półbut|oxford|derby/i.test(o.name))return 'shoes';
- if(o.category==='outer'&&/płaszcz|frakke|trencz|wełn|skórzan|leather|mantel|overcoat/i.test(o.name))return 'outer';
+ if(o.category==='top'&&['shirt','sweater','blouse'].includes(o.garmentKind))return 'top';
+ if(o.category==='bottom'&&/chino|kant|garnitur|tailored|elegan|wełn|sheren|lazaro|formal|slacks|habitbuks|flare|palazzo|z paskiem|z wiskoz/i.test(o.name))return 'bottom';
+ if(o.category==='shoes'&&/chelsea|sztyblet|loafer|mokasyn|półbut|oxford|derby|botki|kozak|czółenk|balerin|sandał|pumps|støvler/i.test(o.name))return 'shoes';
+ if(o.category==='outer'&&/płaszcz|frakke|trencz|wełn|skórzan|leather|mantel|overcoat|marynark|żakiet|blazer/i.test(o.name))return 'outer';
 }
-export function generateEdits(project,person,offers,fx,now=Date.now(),{pins={},exclude=[],required=[],omit=[]}={}){
+export function generateEdits(project,person,offers,fx,now=Date.now(),{pins={},exclude=[],required=[],omit=[],variant=0,season=currentSeason(new Date(now))}={}){
  const plan=project.shopping;
- if(person.group!=='adult'||person.shape==='female')return [];
+ if(person.group!=='adult')return [];
  const slots=['top','bottom','shoes','outer'];
  const groups=Object.fromEntries(slots.map(s=>[s,[]]));
  for(const o of offers){
   if(o.market!==plan.market||!o.image||o.availability==='out'||!audienceMatches(o,person)||
     plan.storeIds.length&&!plan.storeIds.includes(o.storeId))continue;
   const slot=styleSlot(o);
-  if(!slot||omit.includes(slot)||exclude.includes(o.id)||pins[slot]&&pins[slot]!==o.id)continue;
+  if(!slot||(!pins[slot]&&!fitsSeason(o,slot,season))||omit.includes(slot)||exclude.includes(o.id)||pins[slot]&&pins[slot]!==o.id)continue;
   if(Date.parse(o.checkedAt)>now+60000)continue;
   const size=personShoppingSize(person,plan,slot),status=sizeStatus(o,size),age=priceAge(o,now);
   if(status==='mismatch'||(!plan.allowUnknownSizes&&status!=='listed')||
@@ -41,15 +42,17 @@ export function generateEdits(project,person,offers,fx,now=Date.now(),{pins={},e
   colours.get(colour).add(x.offer.storeId);
  }
  const seen=new Set(),results=[];
- const start=Math.floor(now/86400000)%edits.length;
- for(let n=0;n<edits.length;n++){
-  const edit=edits[(start+n)%edits.length];
+ const styles=seasonalEdits(season,person.shape==='female',variant);
+ for(const edit of styles){
   const base=shoppingTotals(project,plan,fx);
   let states=[{rows:[],score:0,totals:base}];
   for(const slot of slots){
-   const ranked=groups[slot].filter(x=>slot!=="top"||x.offer.garmentKind===edit.top).map(x=>{
+   const ranked=groups[slot].map(x=>{
     const rank=edit.palette.indexOf(x.offer.colorFamily);
-    return {...x,score:x.quality+Math.min(4,colours.get(x.offer.colorFamily)?.size||0)+(rank<0?-5:10-rank)+(x.offer.garmentKind===edit.top?13:0)};
+    const exact=edit.target[slot]===x.offer.colorFamily?18:0;
+    const type=slot==='top'&&(x.offer.garmentKind===edit.top||edit.top==='shirt'&&x.offer.garmentKind==='blouse')?24:0;
+    const layer=slot==='outer'&&(/płaszcz|coat|frakke/i.test(x.offer.name)===(season===3))?10:0;
+    return {...x,score:x.quality+Math.min(4,colours.get(x.offer.colorFamily)?.size||0)+(rank<0?-5:10-rank)+exact+type+layer};
    }).sort((a,b)=>b.score-a.score||a.value-b.value);
    const options=[...new Set([...ranked.slice(0,7),...ranked.slice().sort((a,b)=>a.value-b.value).slice(0,3)])];
    const next=pins[slot]||required.includes(slot)||slot==="top"||slot==="bottom"?[]:states.slice();
@@ -65,11 +68,11 @@ export function generateEdits(project,person,offers,fx,now=Date.now(),{pins={},e
    const best=next.sort((a,b)=>b.score-a.score||a.totals.total-b.totals.total).slice(0,28);
    states=[...new Set([...best,...next.sort((a,b)=>a.totals.total-b.totals.total).slice(0,4)])];
   }
-  const choice=states.find(s=>s.rows.some(r=>r.offer.garmentKind===edit.top)&&s.rows.length>=2&&!seen.has(s.rows.map(r=>r.offer.id).join('|'))&&s.rows.some(r=>r.slot==='top')&&s.rows.some(r=>r.slot==='bottom'));
+  const choice=states.find(s=>s.rows.length>=2&&!seen.has(s.rows.map(r=>r.offer.id).join('|'))&&s.rows.some(r=>r.slot==='top')&&s.rows.some(r=>r.slot==='bottom'));
   if(!choice)continue;
   const key=choice.rows.map(r=>r.offer.id).join('|');
   seen.add(key);
-  const name=edit.name==='Ciepła paleta'&&!choice.rows.some(r=>['brown','beige'].includes(r.offer.colorFamily))?'Dzianina na co dzień':edit.name;
+  const name=seasons[season]+' · '+({shirt:'Koszula',blouse:'Bluzka',sweater:'Dzianina'}[choice.rows[0].offer.garmentKind]);
   results.push({...choice,key,name,missing:slots.filter(s=>!choice.rows.some(r=>r.slot===s)),delta:choice.totals.total-base.total});
  }
  return results;
