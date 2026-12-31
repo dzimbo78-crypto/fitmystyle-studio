@@ -26,14 +26,14 @@ function renderMeasurements(){if(!project.members.find(x=>x.id===selectedPerson)
 function renderTemplates(){
  const templates=PHOTO_TEMPLATES.filter(t=>filter==='all'||t.groups.includes(filter));
  $('templates-grid').innerHTML=templates.map(t=>`<button class="template-card" data-t="${t.id}" aria-label="Wybierz ${safeText(t.name)} — realistyczny przód i tył"><div class="realistic-template"><span>${t.id}</span><figure><img src="assets/photo-v4/${t.id}-front.webp" alt="${safeText(t.name)} — makieta przodu" width="460" height="560" loading="lazy" decoding="async"><figcaption>PRZÓD</figcaption></figure><figure><img src="assets/photo-v4/${t.id}-back.webp" alt="${safeText(t.name)} — makieta tyłu" width="460" height="560" loading="lazy" decoding="async"><figcaption>TYŁ</figcaption></figure></div><div class="desc"><strong>${safeText(t.name)}</strong><span>${safeText(FABRICS[t.fabric])} · ${safeText(t.fit)}</span><p class="template-detail">${safeText(t.detail)}</p><small class="library-template-status">${t.id} / OTWÓRZ W STUDIU ↗</small></div></button>`).join('');
- $('templates-grid').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=PHOTO_TEMPLATES.find(t=>t.id===b.dataset.t);let p=member(selectedPerson);if(!t.groups.includes(p.group))p=project.members.find(p=>t.groups.includes(p.group));if(!p){toast('Dodaj osobę z grupy odpowiedniej dla fasonu.');return;}p.templateId=t.id;p.fit=t.fit;selectedPerson=p.id;persist();renderMembers();renderMeasurements();renderPreview();renderReadiness();photoStudio.showProduct(p.id);$('live-studio').scrollIntoView({behavior:'smooth'});toast(`Fason ${t.name} przypisano do ${p.name}`);});
+ $('templates-grid').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=PHOTO_TEMPLATES.find(t=>t.id===b.dataset.t);let p=member(selectedPerson);if(!t.groups.includes(p.group))p=project.members.find(p=>t.groups.includes(p.group));if(!p){toast('Dodaj osobę z grupy odpowiedniej dla fasonu.');return;}p.templateId=t.id;p.fit=t.fit;selectedPerson=p.id;persist();renderMembers();renderMeasurements();renderPreview();renderReadiness();photoStudio.showProduct(p.id);location.hash='live-studio'; showPanel();toast(`Fason ${t.name} przypisano do ${p.name}`);});
 }
 function renderReadiness(){$('pack-readiness').innerHTML=project.members.map(p=>{const v=validateMember(p);return `<div class="ready-row"><div><b>${safeText(p.name)} · ${safeText(chooseTemplate(p).name)}</b><small>${v.valid?'Wymagane pomiary uzupełnione. Krawiec weryfikuje konstrukcję.':v.errors.length+' brakujących wymaganych pomiarów'}</small></div><span class="ready-pct ${v.valid?'':'bad'}">${v.completion}%</span></div>`}).join('')+`<div class="notice">${project.members.filter(p=>validateMember(p).valid).length} / ${project.members.length} osoby z kompletem wymaganych miar. W każdej karcie pozostaje obowiązkowe zatwierdzenie konstrukcji, materiału i próby odzieży.</div>`}
 function renderShopping(){
  if(shoppingStudio){shoppingStudio.update(project,selectedPerson);return;}
  if(shoppingLoad)return;
  $('shopping').innerHTML='<p class="shopping-loading" role="status">Wczytywanie katalogu sklepów…</p>';
- shoppingLoad=import('./shopping-studio.mjs?v=11').then(({createShoppingStudio})=>{shoppingStudio=createShoppingStudio($('shopping'),{onChange:()=>persist(),onSelect:id=>{selectedPerson=id;renderMeasurements();}});shoppingStudio.update(project,selectedPerson);}).catch(()=>{$('shopping').innerHTML='<p class="shopping-loading" role="alert">Nie udało się wczytać zakupów. <button id="reload-shopping" class="shop-refresh">Odśwież stronę</button></p>';$('reload-shopping').onclick=()=>location.reload();});
+ shoppingLoad=import('./shopping-studio.mjs?v=12').then(({createShoppingStudio})=>{shoppingStudio=createShoppingStudio($('shopping'),{onChange:()=>persist(),onSelect:id=>{selectedPerson=id;renderMeasurements();}});shoppingStudio.update(project,selectedPerson);}).catch(()=>{$('shopping').innerHTML='<p class="shopping-loading" role="alert">Nie udało się wczytać zakupów. <button id="reload-shopping" class="shop-refresh">Odśwież stronę</button></p>';$('reload-shopping').onclick=()=>location.reload();});
 }
 function renderAll(){renderMembers();renderPalettes();renderPreview();renderMeasurements();renderReadiness();renderTemplates();renderShopping();}
 function download(content,filename,type='application/octet-stream'){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
@@ -52,8 +52,23 @@ function enhancedStudio(){
 init();enhancedStudio();history.record(project,uploadedOverlay);updateHistoryButtons();$('undo-project').onclick=()=>restoreHistory(history.undo());$('redo-project').onclick=()=>restoreHistory(history.redo());
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
-function updateMobileNavigation(){const hash=location.hash==='#live-studio'?'#builder':location.hash;document.querySelectorAll('.mobile-app-nav a').forEach(a=>{if(a.hash===hash)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}window.addEventListener('hashchange',updateMobileNavigation);updateMobileNavigation();
-
-document.querySelector('.hero-actions a[href="#lookbook"]')?.addEventListener('click',()=>{
- if(location.hash==='#lookbook')document.getElementById('lookbook')?.click();
-});
+// Keep mounted controls and their state when switching workspaces.
+function showPanel(){
+ const key=location.hash.slice(1);
+ const panel=key==='live-studio'?'builder':['builder','measurements','templates','handoff'].includes(key)?key:'shopping';
+ document.querySelectorAll('main#home > *').forEach(el=>{
+  const id=el.matches('.builder-grid,#look-presets')?'builder':el.id;
+  el.hidden=id!==panel;
+ });
+ document.querySelectorAll('nav a').forEach(a=>{
+  if(a.hash==='#'+panel)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ });
+ if(key==='live-studio')$('live-studio').scrollIntoView({block:'start'});
+ else window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',showPanel);
+document.querySelectorAll('nav a,.logo').forEach(a=>a.addEventListener('click',e=>{
+ if(a.hash===location.hash){e.preventDefault();showPanel();}
+}));
+showPanel();
